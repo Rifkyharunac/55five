@@ -1,5 +1,5 @@
 import { category, colors, issueDayLabel } from './data.js';
-import { INITIAL_BALANCE, STAKE, hourlyBigShare, statistics } from './model.js';
+import { INITIAL_BALANCE, STAKE, gapsSinceLastDigit, hourlyBigShare, statistics } from './model.js';
 
 export const $ = (id) => document.getElementById(id);
 export function text(id, value) {
@@ -280,6 +280,36 @@ export function renderStats(history, fullHistory = history) {
         : `${number(runsTestResult.n)} ronde · ${number(runsTestResult.big)} Besar · ${number(runsTestResult.small)} Kecil · ${number(runsTestResult.runs)} rangkaian (harapan ${runsTestResult.expected.toFixed(1).replace('.', ',')}) · p = ${pText(runsTestResult.p)} → urutan ${runsTestResult.random ? 'tidak berbeda nyata dari acak' : 'berbeda nyata dari acak'}`
       : 'Belum ada sampel',
   );
+  const gaps = gapsSinceLastDigit(fullHistory);
+  const gapsBody = $('gapsBody');
+  if (gaps) {
+    const fragment = document.createDocumentFragment();
+    for (const entry of gaps.digits) {
+      const tr = element('tr');
+      cell(tr, String(entry.digit));
+      cell(
+        tr,
+        entry.gap === null
+          ? entry.broken
+            ? 'terputus'
+            : 'tidak pernah muncul'
+          : number(entry.gap),
+      );
+      cell(tr, number(gaps.expected));
+      fragment.append(tr);
+    }
+    gapsBody.replaceChildren(fragment);
+    const known = gaps.digits.filter((entry) => entry.gap !== null);
+    const longest = known.reduce((a, b) => (b.gap > a.gap ? b : a), known[0]);
+    const brokenDigits = gaps.digits.filter((entry) => entry.broken).map((entry) => entry.digit);
+    text(
+      'gapsNote',
+      `${number(gaps.total)} ronde · jeda terpanjang saat ini: angka ${longest.digit} (${number(longest.gap)} ronde) · harapan rata-rata 10 ronde per angka${brokenDigits.length ? ` · jeda angka ${brokenDigits.join(', ')} terputus karena jeda arsip` : ''}.`,
+    );
+  } else {
+    gapsBody.replaceChildren();
+    text('gapsNote', 'Belum ada sampel');
+  }
   const arsip = stats.arsipPenuh;
   const pct2 = (value) => `${(100 * value).toFixed(2).replace('.', ',')}%`;
   if (arsip && arsip.n > 0) {

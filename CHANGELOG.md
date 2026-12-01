@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 Desember 2026 — Jeda sejak terakhir keluar
+
+- Kartu baru **Jeda sejak terakhir keluar** di tab Statistik: untuk tiap angka 0–9, berapa ronde sejak terakhir muncul (dihitung dari seluruh arsip yang dimuat, dari ronde terbaru ke belakang) vs jeda harapan 10 ronde. Jeda arsip memutus hitungan — angka yang jedanya terputus tidak diberi angka perkiraan — dan jeda panjang tidak menaikkan peluang ronde berikutnya (kekeliruan penjudi). Murni deskriptif.
+- Verifikasi arsip live 1 Desember 2026 (128.356 ronde, terakhir 20261201100050197): jeda 0–39 ronde, terpanjang angka 2 (39 ronde); tidak ada jeda yang terputus. Bukan sinyal.
+
 ## 24 November 2026 — Uji keacakan urutan
 
 - Kartu baru **Uji keacakan urutan** di tab Statistik: uji Wald–Wolfowitz (runs test) pada urutan Besar/Kecil — menghitung jumlah rangkaian dan membandingkannya dengan harapan pada urutan acak (z dan nilai-p dua sisi), melengkapi kartu transisi dan distribusi panjang rangkaian. Jeda arsip memutus rangkaian; tiap segmen berurutan dihitung terpisah lalu harapan dan variansnya dijumlahkan.

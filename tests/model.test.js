@@ -15,6 +15,7 @@ import {
   transitions,
   streakLengths,
   runsTest,
+  gapsSinceLastDigit,
   normalCdf,
 } from '../src/model.js';
 
@@ -418,6 +419,36 @@ test('runsTest menguji keacakan urutan Besar/Kecil (Wald–Wolfowitz)', () => {
   ]);
   assert.equal(stats.runsTest.runs, 2);
   assert.equal(stats.runsTest.segments, 1);
+});
+
+test('gapsSinceLastDigit menghitung jeda sejak tiap angka terakhir keluar', () => {
+  // 0 muncul di ronde terakhir (jeda 0), 7 satu ronde sebelumnya (jeda 1),
+  // 5 dua ronde sebelumnya (jeda 2); angka lain belum pernah muncul.
+  const gaps = gapsSinceLastDigit([
+    { p: id(1), h: 5 },
+    { p: id(2), h: 5 },
+    { p: id(3), h: 7 },
+    { p: id(4), h: 0 },
+  ]);
+  assert.equal(gaps.total, 4);
+  assert.equal(gaps.latest, id(4));
+  assert.equal(gaps.expected, 10);
+  assert.equal(gaps.digits[0].gap, 0);
+  assert.equal(gaps.digits[0].broken, false);
+  assert.equal(gaps.digits[7].gap, 1);
+  assert.equal(gaps.digits[5].gap, 2);
+  assert.equal(gaps.digits[1].gap, null);
+  assert.equal(gaps.digits[1].broken, false);
+  // Jeda arsip memutus hitungan: angka 5 belum ditemukan sebelum jeda,
+  // jadi jedanya tidak diketahui (bukan perkiraan).
+  const gapped = gapsSinceLastDigit([
+    { p: id(1), h: 5 },
+    { p: id(3), h: 7 },
+  ]);
+  assert.equal(gapped.digits[7].gap, 0);
+  assert.equal(gapped.digits[5].gap, null);
+  assert.equal(gapped.digits[5].broken, true);
+  assert.equal(gapsSinceLastDigit([]), null);
 });
 
 test('hourOfPeriod memetakan nomor periode ke jam WITA', () => {

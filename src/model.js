@@ -539,6 +539,46 @@ export function runsTest(history) {
   };
 }
 
+// Jeda sejak terakhir keluar per angka 0–9: berapa ronde sejak tiap angka
+// terakhir muncul, dihitung dari ronde terbaru ke belakang. Jeda arsip
+// memutus hitungan: bila urutan periode tidak bersebelahan sebelum angka itu
+// ditemukan, jedanya tidak diketahui (bukan nol dan bukan perkiraan) — angka
+// itu mungkin saja muncul di ronde yang hilang dari arsip. Murni deskriptif:
+// jeda panjang tidak menaikkan peluang ronde berikutnya (kekeliruan penjudi);
+// tiap ronde tetap acak dan independen.
+export function gapsSinceLastDigit(history) {
+  const rows = mergeHistory(history, [], Infinity);
+  if (!rows.length) return null;
+  const found = new Map();
+  let broken = false;
+  for (let i = 0; i < rows.length; i++) {
+    if (i > 0) {
+      const previous = rows[i - 1];
+      const current = rows[i];
+      if (
+        previous.p.length !== current.p.length ||
+        previous.p.slice(0, -5) !== current.p.slice(0, -5) ||
+        Number(previous.p.slice(-5)) - Number(current.p.slice(-5)) !== 1
+      ) {
+        broken = true;
+        break;
+      }
+    }
+    if (!found.has(rows[i].h)) found.set(rows[i].h, i);
+    if (found.size === 10) break;
+  }
+  return {
+    total: rows.length,
+    latest: rows[0].p,
+    expected: 10,
+    digits: Array.from({ length: 10 }, (_, digit) => ({
+      digit,
+      gap: found.has(digit) ? found.get(digit) : null,
+      broken: !found.has(digit) && broken,
+    })),
+  };
+}
+
 // Nomor periode: YYYYMMDD + "1000" + 5 digit urutan harian 50001–52880
 // (2880 ronde per hari, 120 ronde per jam). Urutan harian dimulai pukul
 // 00:00 UTC (= 08:00 WITA) — diverifikasi terhadap serverTime /api/ live
