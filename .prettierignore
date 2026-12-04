@@ -6,3 +6,4 @@ playwright-report
 package-lock.json
 .env*
 data/riwayat.json
+data/riwayat/

@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.beforeEach(async ({ page }) => {
+  // Arsip dipecah per minggu; tanpa manifest, loader jatuh ke file lama.
+  await page.route('**/data/riwayat/index.json', (route) => route.fulfill({ status: 404 }));
   await page.route('**/data/riwayat.json', (route) => route.fulfill({ json: [] }));
 });
 
@@ -34,10 +36,20 @@ test('archive refreshes every 30 minutes and retains data on a failed refresh', 
   let archive = [{ p: id(1), h: 1 }];
   let fail = false;
   let requests = 0;
-  await page.route('**/data/riwayat.json', (route) => {
+  await page.route('**/data/riwayat/index.json', (route) => {
     requests++;
-    return fail ? route.fulfill({ status: 503 }) : route.fulfill({ json: archive });
+    return fail
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({
+          json: { version: 1, shards: ['2026-10-12.json'], count: archive.length },
+        });
   });
+  await page.route('**/data/riwayat/2026-10-12.json', (route) =>
+    fail ? route.fulfill({ status: 503 }) : route.fulfill({ json: archive }),
+  );
+  await page.route('**/data/riwayat.json', (route) =>
+    fail ? route.fulfill({ status: 503 }) : route.fulfill({ json: archive }),
+  );
   await mockData(page);
   await page.goto('/');
   await expect(page.locator('#connectionText')).toHaveText('Terhubung');
@@ -266,7 +278,12 @@ test('archive seeds analytics and worker backtest completes without blocking the
     p: `2026101310005${String(i).padStart(4, '0')}`,
     h: i % 10,
   }));
-  await page.route('**/data/riwayat.json', (route) => route.fulfill({ json: archive }));
+  await page.route('**/data/riwayat/index.json', (route) =>
+    route.fulfill({ json: { version: 1, shards: ['2026-10-12.json'], count: 150 } }),
+  );
+  await page.route('**/data/riwayat/2026-10-12.json', (route) =>
+    route.fulfill({ json: archive }),
+  );
   await mockData(page);
   await page.goto('/');
   await expect(page.locator('#connectionText')).toHaveText('Terhubung');

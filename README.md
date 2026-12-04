@@ -28,7 +28,7 @@ Konfigurasi opsional: salin `.env.example` ke `.env`. Jika file tidak ada, aplik
 
 ## Perilaku data
 
-Riwayat hasil disimpan dalam `localStorage` (`five55_history_v2`), maksimal 500 hasil unik. Format lama `five55_history_v1` dibaca dan digabung; sumber lama tidak dihapus. Data invalid dibuang dari pembacaan. Arsip `data/riwayat.json` dimuat terpisah ke memori dan digabung untuk analisis. Dataset ini juga bukan arsip lengkap: kolektor mengambil sekitar 10 hasil tiap 30 menit sehingga terdapat celah. Kegagalan memuat arsip tidak menghentikan data langsung.
+Riwayat hasil disimpan dalam `localStorage` (`five55_history_v2`), maksimal 500 hasil unik. Format lama `five55_history_v1` dibaca dan digabung; sumber lama tidak dihapus. Data invalid dibuang dari pembacaan. Arsip di `data/riwayat/` (pecahan mingguan + `index.json`) dimuat terpisah ke memori dan digabung untuk analisis. Dataset ini juga bukan arsip lengkap: kolektor mengambil sekitar 10 hasil tiap 30 menit sehingga terdapat celah. Kegagalan memuat arsip tidak menghentikan data langsung.
 
 Simulasi dan total sesi disimpan di `sessionStorage` (`five55_session_v2`). Setiap tab memiliki sesi sendiri; reload mempertahankan sesi, penutupan tab dapat mengakhirinya. Browser dapat menyalin sesi awal saat tab diduplikasi, lalu kedua tab berjalan independen. Tidak ada akun, database, atau sinkronisasi lintas perangkat.
 
@@ -63,7 +63,7 @@ Angka waktu adalah milidetik epoch. `expiresAt` dapat `null` bila waktu penyedia
 
 ### `GET /api/history`
 
-Mengembalikan `{ count, list, fetchedAt, serverTime, source }`. Secara bawaan mengambil **10 hasil terakhir**, sesuai payload bertanda tangan yang sudah digunakan proyek. Endpoint ini bukan arsip 100/500 ronde; riwayat lokal dikumpulkan saat aplikasi berjalan, sedangkan arsip proyek dimuat dari `/data/riwayat.json`. Dashboard memakai hasil dari `/api` sehingga tidak menambah permintaan riwayat yang redundant.
+Mengembalikan `{ count, list, fetchedAt, serverTime, source }`. Secara bawaan mengambil **10 hasil terakhir**, sesuai payload bertanda tangan yang sudah digunakan proyek. Endpoint ini bukan arsip 100/500 ronde; riwayat lokal dikumpulkan saat aplikasi berjalan, sedangkan arsip proyek dimuat dari `/data/riwayat/index.json` beserta pecahan mingguannya. Dashboard memakai hasil dari `/api` sehingga tidak menambah permintaan riwayat yang redundant.
 
 Hanya GET didukung (405 untuk metode lain). Kegagalan menghasilkan `{ error, code }` dengan HTTP 502, 503 untuk konfigurasi invalid, atau 504 untuk timeout. Detail exception internal dan payload akses tidak dikirim ke browser. Cache HTTP dimatikan; permintaan bersamaan pada instance hangat digabung dengan cache internal maksimum 1 detik, tanpa fallback data kadaluwarsa.
 
@@ -82,7 +82,7 @@ Mayoritas-30 menghitung 30 sampel terbaru; mayoritas-all memakai seluruh sampel 
 Tab **Pola** menyediakan backtest dalam Web Worker pada maksimal 2.000 sampel terbaru. Untuk seluruh dataset:
 
 ```sh
-node backtest-pola.js data/riwayat.json
+node backtest-pola.js data/riwayat
 ```
 
 Uji memakai warmup 100, seed acak tetap 20261014, dan fungsi `predictAll` yang sama dengan simulator. Setiap target hanya melihat hasil yang lebih lama. Backtest menampilkan prediksi utama diikuti lima pembanding: pola-6, mayoritas-30, mayoritas-all, acak, arsip-penuh. Jumlah abstain ditampilkan terpisah; akurasi adalah benar / prediksi yang dibuat, bukan benar / seluruh ronde. Bandingkan cakupan juga: metode yang banyak abstain diuji pada subset berbeda. Tidak ada fallback tersembunyi pada hasil backtest pola.
@@ -95,7 +95,7 @@ Pemeriksaan 15 Oktober 2026 pada arsip commit `7b11491`: 1.685 hasil, 160 celah,
 
 Dashboard memuat ulang arsip setiap 30 menit. Jika pembaruan gagal, arsip terakhir tetap tersedia; pemberitahuan otomatis hilang setelah pembaruan berikutnya berhasil.
 
-Workflow `.github/workflows/update-riwayat.yml` mempertahankan jadwal setiap 30 menit dan pemicu manual. Kolektor memakai validasi/timeout API yang sama, menolak menimpa dataset yang invalid, melakukan deduplikasi, lalu menulis file secara atomik. Override akses kolektor tersedia lewat GitHub Actions secret `FIVE55_HISTORY_BODY`.
+Workflow `.github/workflows/update-riwayat.yml` mempertahankan jadwal setiap 30 menit dan pemicu manual. Kolektor sinkronisasi (`scripts/sync-backend.mjs`) memakai validasi/timeout API yang sama, menolak menimpa dataset yang invalid, melakukan deduplikasi, lalu menulis pecahan arsip secara atomik (hanya pecahan minggu berjalan + manifest yang berubah). File workflow GitHub Actions tidak dapat diperbarui lewat API, jadi tetap menunjuk skrip lama. Override akses kolektor tersedia lewat GitHub Actions secret `FIVE55_HISTORY_BODY`.
 
 Arsip bertambah dalam Git, bukan dalam browser. Workflow hanya mengubah file bila ada ID baru. Perubahan dari bot dapat memicu deployment sesuai konfigurasi integrasi hosting; jadwal tidak menjamin semua ronde terkumpul. Jadwal dijalankan GitHub pada default branch setelah perubahan digabung.
 

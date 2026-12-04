@@ -39,6 +39,8 @@ createServer(async (req, res) => {
     file === 'index.html' ||
     file === 'favicon.svg' ||
     file === 'data/riwayat.json' ||
+    file === 'data/riwayat/index.json' ||
+    /^data\/riwayat\/\d{4}-\d{2}-\d{2}\.json$/.test(file) ||
     /^src\/[a-z-]+\.(js|css)$/.test(file)
   )) {
     res.writeHead(404);

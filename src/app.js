@@ -274,16 +274,55 @@ setupBacktest(allHistory, toast);
 renderSession(session);
 drawData();
 setInterval(tick, 250);
-async function refreshArchive() {
+async function fetchArchiveIndex() {
   try {
-    const response = await fetch('/data/riwayat.json', {
+    const response = await fetch('/data/riwayat/index.json', {
       signal: AbortSignal.timeout(5000),
       cache: 'no-cache',
     });
-    if (!response.ok) throw new Error('Archive unavailable');
-    const archive = await response.json();
-    if (!Array.isArray(archive)) throw new Error('Invalid archive');
-    seedHistory = mergeHistory(archive, [], Infinity);
+    if (!response.ok) return null;
+    const index = await response.json();
+    if (!index || !Array.isArray(index.shards)) return null;
+    return index;
+  } catch {
+    return null;
+  }
+}
+async function fetchShardedArchive(index) {
+  const names = index.shards.filter((name) => /^\d{4}-\d{2}-\d{2}\.json$/.test(name));
+  if (!names.length) throw new Error('Invalid archive index');
+  const shards = await Promise.all(
+    names.map(async (name) => {
+      const response = await fetch(`/data/riwayat/${name}`, {
+        signal: AbortSignal.timeout(10000),
+        cache: 'no-cache',
+      });
+      if (!response.ok) throw new Error('Archive shard unavailable');
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Invalid archive shard');
+      return rows;
+    }),
+  );
+  return mergeHistory(shards.flat(), [], Infinity);
+}
+async function fetchLegacyArchive() {
+  const response = await fetch('/data/riwayat.json', {
+    signal: AbortSignal.timeout(5000),
+    cache: 'no-cache',
+  });
+  if (!response.ok) throw new Error('Archive unavailable');
+  const archive = await response.json();
+  if (!Array.isArray(archive)) throw new Error('Invalid archive');
+  return mergeHistory(archive, [], Infinity);
+}
+async function refreshArchive() {
+  try {
+    // Arsip dipecah per minggu; manifest dulu, pecahan menyusul. Bila
+    // manifest belum ada (transisi), pakai file arsip tunggal lama.
+    // Bila manifest ada tapi ada pecahan yang gagal dimuat, JANGAN jatuh
+    // ke file lama yang basi: tampilkan pemberitahuan seperti biasa.
+    const index = await fetchArchiveIndex();
+    seedHistory = index === null ? await fetchLegacyArchive() : await fetchShardedArchive(index);
     $('seedNotice').hidden = true;
     drawData();
   } catch {

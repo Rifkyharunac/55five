@@ -1,5 +1,10 @@
 # Changelog
 
+## 4 Desember 2026 — Arsip dipecah per minggu
+
+- Satu file `data/riwayat.json` tumbuh melewati batas ukuran push (~4,41 MB; sync 18:16 dan 20:16 gagal HTTP 413), sehingga arsip dipecah per minggu kalender: `data/riwayat/<Senin>.json` + manifest `data/riwayat/index.json`. Tiap pecahan ~20 ribu ronde (~650 KB); tiap push/sync hanya mengubah pecahan minggu berjalan + manifest. Format entri dan urutan tidak berubah; merge tetap add-only (entri arsip tidak pernah ditimpa, konflik dicatat).
+- Frontend memuat manifest lalu semua pecahan paralel; bila manifest belum ada, fallback ke file tunggal lama. Build menyalin seluruh direktori pecahan; sinkronisasi memakai `scripts/sync-backend.mjs` (file workflow GitHub Actions tidak dapat diperbarui lewat API, jadi tetap menunjuk skrip lama). Perilaku `/api/` dan `/api/history` tidak berubah.
+
 ## 1 Desember 2026 — Jeda sejak terakhir keluar
 
 - Kartu baru **Jeda sejak terakhir keluar** di tab Statistik: untuk tiap angka 0–9, berapa ronde sejak terakhir muncul (dihitung dari seluruh arsip yang dimuat, dari ronde terbaru ke belakang) vs jeda harapan 10 ronde. Jeda arsip memutus hitungan — angka yang jedanya terputus tidak diberi angka perkiraan — dan jeda panjang tidak menaikkan peluang ronde berikutnya (kekeliruan penjudi). Murni deskriptif.
