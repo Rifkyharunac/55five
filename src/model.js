@@ -300,6 +300,7 @@ export function statistics(history) {
   }
   stats.bigShare = wilsonInterval(stats.big, stats.total);
   stats.uniformity = chiSquareUniform(stats.frequency);
+  stats.colorShares = colorShares(rows);
   stats.transitions = transitions(rows);
   stats.streakLengths = streakLengths(rows);
   stats.runsTest = runsTest(rows);
@@ -373,6 +374,35 @@ export function chiSquareUniform(frequency) {
     df: 9,
     critical: CHI_SQUARE_DF9_CRITICAL_95,
     uniform: chi2 <= CHI_SQUARE_DF9_CRITICAL_95,
+  };
+}
+
+// Porsi tiap warna beserta selang kepercayaan Wilson 95%: Merah dan Hijau
+// masing-masing diharapkan 50% (angka genap/ganjil), Ungu 20% (angka 0 dan
+// 5). Angka 0 dan 5 masuk dua warna sekaligus (Merah/Ungu, Hijau/Ungu),
+// jadi ketiganya dihitung terpisah dan tidak berjumlah 100%. Murni
+// deskriptif: selang yang memuat harapan berarti porsi sampel selaras
+// dengan harapan acak — bukan sinyal ronde berikutnya.
+export const COLOR_SHARE_EXPECTED = { Merah: 0.5, Hijau: 0.5, Ungu: 0.2 };
+
+export function colorShares(history) {
+  const rows = mergeHistory(history, [], Infinity);
+  if (!rows.length) return null;
+  const counts = { Merah: 0, Hijau: 0, Ungu: 0 };
+  for (const row of rows) for (const color of colors(row.h)) counts[color]++;
+  return {
+    total: rows.length,
+    colors: ['Merah', 'Hijau', 'Ungu'].map((color) => {
+      const expected = COLOR_SHARE_EXPECTED[color];
+      const share = wilsonInterval(counts[color], rows.length);
+      return {
+        color,
+        count: counts[color],
+        share,
+        expected,
+        withinExpected: share ? share.lo <= expected && expected <= share.hi : null,
+      };
+    }),
   };
 }
 

@@ -345,6 +345,30 @@
                 <section class="color-summary" aria-labelledby="colorTitle">
                   <h3 id="colorTitle">Distribusi warna</h3>
                   <div id="colorSummary"></div>
+                  <div
+                    class="table-scroll"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Porsi tiap warna dengan selang kepercayaan, dapat digulir"
+                  >
+                    <table>
+                      <caption>
+                        Porsi tiap warna beserta selang kepercayaan 95%
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Warna</th>
+                          <th scope="col">Jumlah</th>
+                          <th scope="col">Porsi</th>
+                          <th scope="col">Selang 95%</th>
+                          <th scope="col">Harapan</th>
+                          <th scope="col">Penilaian</th>
+                        </tr>
+                      </thead>
+                      <tbody id="colorShareBody"></tbody>
+                    </table>
+                  </div>
+                  <p class="chart-note" id="colorShareNote">Belum ada sampel</p>
                   <p class="chart-note">
                     Satu hasil dapat memiliki dua warna; jumlah warna bisa melebihi jumlah ronde.
                   </p>
@@ -446,9 +470,9 @@
                   <p class="chart-note">
                     Dihitung dari seluruh arsip yang dimuat, dari ronde terbaru ke belakang; jeda
                     arsip memutus hitungan, jadi angka yang jedanya terputus tidak diberi angka
-                    perkiraan. Rata-rata tiap angka muncul sekali dalam 10 ronde — tapi jeda
-                    panjang tidak membuat angka itu "wajib" keluar: tiap ronde tetap acak dan
-                    independen, dan jeda panjang bukan sinyal ronde berikutnya.
+                    perkiraan. Rata-rata tiap angka muncul sekali dalam 10 ronde — tapi jeda panjang
+                    tidak membuat angka itu "wajib" keluar: tiap ronde tetap acak dan independen,
+                    dan jeda panjang bukan sinyal ronde berikutnya.
                   </p>
                 </section>
                 <section class="uniformity-section" aria-labelledby="arsipPenuhTitle">

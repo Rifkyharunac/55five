@@ -10,6 +10,7 @@ import {
   historyCsv,
   chiSquareUniform,
   wilsonInterval,
+  colorShares,
   hourlyBigShare,
   hourOfPeriod,
   transitions,
@@ -232,6 +233,43 @@ test('wilsonInterval memberi selang kepercayaan 95% untuk porsi besar', () => {
   const stats = statistics(Array.from({ length: 20 }, (_, i) => ({ p: id(i + 1), h: i % 10 })));
   assert.equal(stats.big, 10);
   assert.ok(stats.bigShare.lo < 0.5 && 0.5 < stats.bigShare.hi);
+});
+
+test('colorShares menghitung porsi tiap warna dengan selang Wilson', () => {
+  // 10 ronde angka 0–9 masing-masing sekali: Merah 5, Hijau 5, Ungu 2.
+  const history = Array.from({ length: 10 }, (_, i) => ({ p: id(i + 1), h: i }));
+  const shares = colorShares(history);
+  assert.equal(shares.total, 10);
+  assert.deepEqual(
+    shares.colors.map((entry) => [entry.color, entry.count, entry.expected]),
+    [
+      ['Merah', 5, 0.5],
+      ['Hijau', 5, 0.5],
+      ['Ungu', 2, 0.2],
+    ],
+  );
+  // Angka 0 masuk Merah sekaligus Ungu; angka 5 masuk Hijau sekaligus Ungu.
+  assert.equal(shares.colors[0].share.count, 5);
+  assert.equal(shares.colors[2].share.count, 2);
+  // Sampel seimbang: ketiga selang memuat harapan.
+  for (const entry of shares.colors) {
+    assert.ok(entry.share.lo <= entry.expected && entry.expected <= entry.share.hi);
+    assert.equal(entry.withinExpected, true);
+  }
+  // 10 ronde semuanya angka 8 (Merah saja): selang Merah 72,2%–100% tidak
+  // memuat 50%; selang Hijau 0%–27,8% tidak memuat 50%; selang Ungu
+  // 0%–27,8% masih memuat 20%.
+  const skewed = colorShares(Array.from({ length: 10 }, (_, i) => ({ p: id(i + 1), h: 8 })));
+  assert.equal(skewed.colors[0].count, 10);
+  assert.equal(skewed.colors[0].withinExpected, false);
+  assert.equal(skewed.colors[1].count, 0);
+  assert.equal(skewed.colors[1].withinExpected, false);
+  assert.equal(skewed.colors[2].count, 0);
+  assert.equal(skewed.colors[2].withinExpected, true);
+  assert.equal(colorShares([]), null);
+  // statistics melampirkan porsi warna pada sampel yang sama.
+  assert.equal(statistics(history).colorShares.total, 10);
+  assert.equal(statistics([]).colorShares, null);
 });
 
 test('statistics melampirkan hasil uji sebaran angka', () => {

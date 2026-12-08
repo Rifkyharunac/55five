@@ -211,6 +211,29 @@ export function renderStats(history, fullHistory = history) {
       element('span', `${label} · ${count}`, `badge ${colorClasses[label]}`),
     ),
   );
+  const colorSharesResult = stats.colorShares;
+  const colorShareBody = $('colorShareBody');
+  if (colorSharesResult) {
+    const fragment = document.createDocumentFragment();
+    for (const entry of colorSharesResult.colors) {
+      const tr = element('tr');
+      cell(tr, entry.color);
+      cell(tr, number(entry.count));
+      cell(tr, `${pct(entry.share.count / entry.share.total)}%`);
+      cell(tr, `${pct(entry.share.lo)}%–${pct(entry.share.hi)}%`);
+      cell(tr, `${pct(entry.expected)}%`);
+      cell(tr, entry.withinExpected ? 'Sesuai harapan' : 'Di luar selang — hanya gambaran sampel');
+      fragment.append(tr);
+    }
+    colorShareBody.replaceChildren(fragment);
+    text(
+      'colorShareNote',
+      `${number(colorSharesResult.total)} ronde · angka 0 dan 5 masuk dua warna sekaligus, jadi ketiga porsi tidak berjumlah 100%. Selang yang memuat harapan berarti porsi sampel selaras dengan harapan acak — bukan sinyal ronde berikutnya.`,
+    );
+  } else {
+    colorShareBody.replaceChildren();
+    text('colorShareNote', 'Belum ada sampel');
+  }
   const uniformity = stats.uniformity;
   text('chiValue', uniformity ? uniformity.chi2.toFixed(2).replace('.', ',') : '—');
   text(

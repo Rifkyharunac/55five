@@ -1,5 +1,10 @@
 # Changelog
 
+## 8 Desember 2026 — Porsi warna
+
+- Kartu baru **Porsi warna** di tab Statistik: porsi tiap warna (Merah/Hijau/Ungu) beserta selang kepercayaan 95% (Wilson) dan harapan (50%/50%/20%), melengkapi kartu porsi Besar/Kecil. Angka 0 dan 5 masuk dua warna sekaligus, jadi ketiganya dihitung terpisah dan tidak berjumlah 100%.
+- Verifikasi arsip live 8 Desember 2026 (148.399 ronde, terakhir 20261208100050164): Merah 49,91% (CI95 49,66%–50,17%), Hijau 50,09% (CI95 49,83%–50,34%) — keduanya selaras dengan harapan 50%; Ungu 20,31% (CI95 20,10%–20,51%) — selang seluruhnya di atas harapan 20%, selisih kecil pada sampel ini. Tetap hanya gambaran sampel; bukan sinyal.
+
 ## 4 Desember 2026 — Arsip dipecah per minggu
 
 - Satu file `data/riwayat.json` tumbuh melewati batas ukuran push (~4,41 MB; sync 18:16 dan 20:16 gagal HTTP 413), sehingga arsip dipecah per minggu kalender: `data/riwayat/<Senin>.json` + manifest `data/riwayat/index.json`. Tiap pecahan ~20 ribu ronde (~650 KB); tiap push/sync hanya mengubah pecahan minggu berjalan + manifest. Format entri dan urutan tidak berubah; merge tetap add-only (entri arsip tidak pernah ditimpa, konflik dicatat).
